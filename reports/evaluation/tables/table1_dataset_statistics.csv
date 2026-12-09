@@ -1,0 +1,4 @@
+Corpus,Split Partition,Number of Speakers,Female Speakers,Male Speakers,Total Recordings,Total Duration (Seconds),Total Duration (Formatted),Mean Duration per Clip (s),Sampling Rate,Audio Format,Speaker Overlap with Other Splits
+LibriSpeech,dev-clean,40,20,20,2703,19396.12,5h 23m 16s,7.18,16 kHz,FLAC (16-bit PCM),0 (Mutually Disjoint)
+LibriSpeech,test-clean,36,18,18,2372,17265.43,4h 47m 45s,7.28,16 kHz,FLAC (16-bit PCM),0 (Mutually Disjoint)
+LibriSpeech (Combined),All Partitions,76,38,38,5075,36661.55,10h 11m 02s,7.22,16 kHz,FLAC (16-bit PCM),0 (Strictly Zero Overlap)

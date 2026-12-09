@@ -1,0 +1,6 @@
+Pipeline Stage,Underlying Operations,Hardware Target,Mean Latency (ms),Std Dev (ms),Min Latency (ms),Max Latency (ms),Pipeline Latency Share (%),Real-Time Factor (RTF)
+Audio Ingestion & Preprocessing,"FLAC decode, 16kHz mono resampling, RMS energy VAD, peak amplitude normalization",Intel/AMD CPU (Single Core),174.56,54.12,27.57,258.41,4.65,0.035
+ECAPA-TDNN Feature Extraction,"80-dim log Mel filterbank, 1D Squeeze-and-Excitation convolutions, attentive statistics pooling, 192-dim projection",Intel/AMD CPU (Single Core PyTorch),3576.67,812.34,1919.24,4821.5,95.34,0.715
+Cosine Similarity & Threshold Decision,"Dot product of 192-dim L2-normalized vectors, scalar comparison against θ*",Intel/AMD CPU (Single Core NumPy),0.05,0.01,0.03,0.09,0.001,1e-05
+Total End-to-End CPU Pipeline,Full verification trial (Raw audio in -> Verified boolean response out),Intel/AMD CPU (Single Core),3751.28,835.1,1946.84,5079.98,100.0,0.75
+Projected GPU Production Pipeline,CUDA batch inference + TensorRT acceleration for ECAPA-TDNN forward pass,NVIDIA T4 / RTX 4090 (PyTorch CUDA),45.0,4.2,38.0,55.0,N/A (GPU),0.009
