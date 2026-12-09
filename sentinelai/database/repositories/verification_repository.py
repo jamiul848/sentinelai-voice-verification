@@ -1,7 +1,7 @@
 """Sentinel Voice - Verification Event Repository."""
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 import uuid
 
 from sqlalchemy import asc, desc, select
@@ -21,15 +21,23 @@ class VerificationRepository(BaseRepository[VerificationEvent]):
         self,
         user_id: uuid.UUID,
         decision: str,
-        similarity_score: float,
-        applied_threshold: float,
+        similarity_score: Optional[float],
+        applied_threshold: Optional[float],
         is_match: bool,
         processing_time_ms: float,
         profile_id: Optional[uuid.UUID] = None,
         threshold_id: Optional[uuid.UUID] = None,
         client_ip: Optional[str] = None,
+        verification_mode: str = "speaker_only",
+        speaker_decision: Optional[str] = None,
+        antispoof_decision: Optional[str] = None,
+        bonafide_score: Optional[float] = None,
+        spoof_score: Optional[float] = None,
+        final_decision: Optional[str] = None,
+        rejection_reason: Optional[str] = None,
+        model_identifiers: Optional[Dict[str, Any]] = None,
     ) -> VerificationEvent:
-        """Create and persist a new verification decision transaction."""
+        """Create and persist a new speaker-only or combined verification transaction."""
         event = VerificationEvent(
             user_id=user_id,
             profile_id=profile_id,
@@ -40,6 +48,14 @@ class VerificationRepository(BaseRepository[VerificationEvent]):
             is_match=is_match,
             processing_time_ms=processing_time_ms,
             client_ip=client_ip,
+            verification_mode=verification_mode,
+            speaker_decision=speaker_decision,
+            antispoof_decision=antispoof_decision,
+            bonafide_score=bonafide_score,
+            spoof_score=spoof_score,
+            final_decision=final_decision,
+            rejection_reason=rejection_reason,
+            model_identifiers=model_identifiers,
         )
         return await self.add(event)
 
@@ -77,4 +93,3 @@ class VerificationRepository(BaseRepository[VerificationEvent]):
         stmt = stmt.offset(skip).limit(limit)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
-

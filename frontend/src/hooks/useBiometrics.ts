@@ -4,6 +4,7 @@ import { consentService } from "@/lib/api/services/consent.service";
 import { useDemoStore } from "@/store/useDemoStore";
 import { DEMO_PROFILE, DEMO_VERIFICATION_HISTORY } from "@/config/demo";
 import {
+  CombinedVerificationResponse,
   ConsentStatusResponse,
   EnrollmentResponse,
   ReEnrollmentResponse,
@@ -155,6 +156,52 @@ export function useVerifyVoice() {
         };
       }
       return await biometricsService.verifyVoice(file);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["biometrics", "history"] });
+    },
+  });
+}
+
+export function useVerifyCombined() {
+  const queryClient = useQueryClient();
+  const isDemoMode = useDemoStore((s) => s.isDemoMode);
+
+  return useMutation<CombinedVerificationResponse, Error, { file: File }>({
+    mutationFn: async ({ file }) => {
+      if (isDemoMode) {
+        await new Promise((r) => setTimeout(r, 900));
+        return {
+          verification_id: `demo-combined-${Date.now()}`,
+          final_decision: "ACCEPT",
+          authenticated: true,
+          reason: "ALL_CHECKS_PASSED",
+          speaker_decision: "MATCH",
+          speaker_is_match: true,
+          speaker_similarity_score: 0.7812,
+          speaker_applied_threshold: 0.425,
+          speaker_threshold_version: "demo-calibration",
+          speaker_status: "COMPLETED",
+          antispoof_decision: "BONAFIDE",
+          bonafide_score: 0.94,
+          spoof_score: 0.06,
+          antispoof_status: "COMPLETED",
+          processing_time_ms: 410,
+          audio_duration_sec: 3.2,
+          model_identifiers: {
+            speaker_model: "speechbrain/spkrec-ecapa-voxceleb",
+            antispoof_model: "lcnn-lfcc-asvspoof2019-la-preliminary",
+          },
+          experimental: true,
+          trained_scope: "ASVspoof 2019 LA balanced subset",
+          replay_detection_supported: false,
+          scope_notice:
+            "Combined authentication uses a preliminary anti-spoofing model trained on a balanced subset of ASVspoof 2019 Logical Access data. Full benchmark validation has not been completed. Physical replay attack detection is not supported.",
+          audit_recorded: false,
+          timestamp: new Date().toISOString(),
+        };
+      }
+      return await biometricsService.verifyCombined(file);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["biometrics", "history"] });

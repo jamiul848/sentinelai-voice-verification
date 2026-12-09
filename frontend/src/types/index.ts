@@ -155,14 +155,18 @@ export interface ReEnrollmentResponse {
 
 export interface VerificationHistoryItem {
   id: string;
-  decision: "MATCH" | "NO_MATCH";
+  decision: "MATCH" | "NO_MATCH" | "ERROR";
   is_match: boolean;
-  similarity_score: number;
-  applied_threshold: number;
+  similarity_score: number | null;
+  applied_threshold: number | null;
   processing_time_ms: number;
   created_at: string;
   threshold_id?: string | null;
   client_ip?: string | null;
+  verification_mode?: "speaker_only" | "combined";
+  final_decision?: "ACCEPT" | "REJECT" | null;
+  antispoof_decision?: string | null;
+  rejection_reason?: string | null;
 }
 
 export interface VerificationHistoryResponse {
@@ -225,6 +229,7 @@ export interface HealthDetailedResponse {
     model_identifier: string;
     device: string;
     loaded: boolean;
+    is_loaded?: boolean;
     embedding_dim: number;
   };
   biometric_storage: {
@@ -396,5 +401,68 @@ export interface AuditLogEntry {
   status: "SUCCESS" | "FAILURE" | "DENIED";
   details?: Record<string, any>;
   created_at: string;
+}
+
+// -----------------------------------------------------------------------------
+// Anti-Spoofing Analysis (Preliminary LFCC + LCNN)
+// -----------------------------------------------------------------------------
+export interface AntiSpoofCheckResponse {
+  prediction: "bonafide" | "spoof";
+  predicted_class: 0 | 1;
+  is_spoof: boolean;
+  bonafide_score: number;
+  spoof_score: number;
+  processing_time_ms: number;
+  audio_duration_sec: number;
+  input_shape: number[];
+  model_identifier: string;
+  trained_scope: string;
+  replay_detection_supported: boolean;
+  scope_notice: string;
+}
+
+export interface AntiSpoofHealthResponse {
+  status: string;
+  model_identifier: string;
+  checkpoint_exists: boolean;
+  normalization_exists: boolean;
+  is_loaded: boolean;
+  device: string;
+  trained_scope: string;
+  replay_detection_supported: boolean;
+}
+
+// -----------------------------------------------------------------------------
+// Combined Authentication (ECAPA-TDNN + LFCC + LCNN, Phase 2B Experimental)
+// -----------------------------------------------------------------------------
+export interface CombinedVerificationResponse {
+  verification_id: string;
+  final_decision: "ACCEPT" | "REJECT";
+  authenticated: boolean;
+  reason:
+    | "ALL_CHECKS_PASSED"
+    | "SPEAKER_MISMATCH"
+    | "SPOOF_DETECTED"
+    | "BOTH_CHECKS_FAILED"
+    | "SERVICE_UNAVAILABLE";
+  speaker_decision: "MATCH" | "NO_MATCH" | "UNAVAILABLE" | "TIMEOUT" | "ERROR";
+  speaker_is_match: boolean | null;
+  speaker_similarity_score: number | null;
+  speaker_applied_threshold: number | null;
+  speaker_threshold_version?: string | null;
+  speaker_status: "COMPLETED" | "UNAVAILABLE" | "TIMEOUT" | "ERROR";
+  antispoof_decision: "BONAFIDE" | "SPOOF" | "UNAVAILABLE" | "TIMEOUT" | "ERROR";
+  bonafide_score: number | null;
+  spoof_score: number | null;
+  antispoof_status: "COMPLETED" | "UNAVAILABLE" | "TIMEOUT" | "ERROR";
+  processing_time_ms: number;
+  audio_duration_sec?: number | null;
+  model_identifiers: Record<string, string>;
+  experimental: boolean;
+  trained_scope: string;
+  replay_detection_supported: boolean;
+  scope_notice: string;
+  audit_recorded: boolean;
+  timestamp: string;
 }
 

@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    JSON,
     Numeric,
     String,
     Uuid,
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 
 
 class VerificationEvent(Base, UUIDPrimaryKeyMixin):
-    """Immutable audit entry for an individual speaker verification transaction."""
+    """Immutable audit entry for speaker-only and combined verification transactions."""
 
     __tablename__ = "verification_events"
 
@@ -47,12 +48,31 @@ class VerificationEvent(Base, UUIDPrimaryKeyMixin):
         nullable=True,
         index=True,
     )
-    decision: Mapped[str] = mapped_column(String(20), nullable=False, index=True)  # MATCH or NO_MATCH
-    similarity_score: Mapped[float] = mapped_column(Numeric(7, 6), nullable=False)
-    applied_threshold: Mapped[float] = mapped_column(Numeric(7, 6), nullable=False)
+    decision: Mapped[str] = mapped_column(
+        String(20), nullable=False, index=True
+    )  # MATCH, NO_MATCH, or ERROR
+    similarity_score: Mapped[Optional[float]] = mapped_column(Numeric(7, 6), nullable=True)
+    applied_threshold: Mapped[Optional[float]] = mapped_column(Numeric(7, 6), nullable=True)
     is_match: Mapped[bool] = mapped_column(Boolean, nullable=False)
     processing_time_ms: Mapped[float] = mapped_column(Numeric(8, 2), nullable=False)
     client_ip: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
+
+    # Combined speaker + anti-spoofing audit fields (nullable/defaulted for legacy records)
+    verification_mode: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="speaker_only",
+        server_default="speaker_only",
+        index=True,
+    )
+    speaker_decision: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    antispoof_decision: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    bonafide_score: Mapped[Optional[float]] = mapped_column(Numeric(7, 6), nullable=True)
+    spoof_score: Mapped[Optional[float]] = mapped_column(Numeric(7, 6), nullable=True)
+    final_decision: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)
+    rejection_reason: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    model_identifiers: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=utc_now,
@@ -68,5 +88,6 @@ class VerificationEvent(Base, UUIDPrimaryKeyMixin):
     __table_args__ = (
         Index("idx_verif_events_user_time", "user_id", "created_at"),
         Index("idx_verif_events_decision_time", "decision", "created_at"),
+        Index("idx_verif_events_mode_time", "verification_mode", "created_at"),
+        Index("idx_verif_events_final_decision", "final_decision", "created_at"),
     )
-

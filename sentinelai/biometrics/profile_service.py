@@ -269,12 +269,16 @@ class BiometricProfileService:
                 id=e.id,
                 decision=e.decision,
                 is_match=e.is_match,
-                similarity_score=float(e.similarity_score),
-                applied_threshold=float(e.applied_threshold),
+                similarity_score=float(e.similarity_score) if e.similarity_score is not None else None,
+                applied_threshold=float(e.applied_threshold) if e.applied_threshold is not None else None,
                 processing_time_ms=float(e.processing_time_ms),
                 created_at=e.created_at,
                 threshold_id=e.threshold_id,
                 client_ip=e.client_ip,
+                verification_mode=getattr(e, "verification_mode", "speaker_only") or "speaker_only",
+                final_decision=getattr(e, "final_decision", None),
+                antispoof_decision=getattr(e, "antispoof_decision", None),
+                rejection_reason=getattr(e, "rejection_reason", None),
             )
             for e in events
         ]

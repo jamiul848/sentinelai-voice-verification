@@ -15,9 +15,11 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sentinelai.auth.dependencies import require_authenticated_user
+from sentinelai.biometrics.combined_verification_service import CombinedVerificationService
 from sentinelai.biometrics.enrollment_service import BiometricEnrollmentService
 from sentinelai.biometrics.profile_service import BiometricProfileService
 from sentinelai.biometrics.schemas import (
+    CombinedVerificationResponse,
     EnrollmentResponse,
     ProfileRevocationResponse,
     ReEnrollmentResponse,
@@ -85,6 +87,33 @@ async def verify_speaker(
     service = BiometricVerificationService(session)
     client_ip = _extract_client_ip(request)
     return await service.verify_user(
+        user=current_user,
+        audio_file=file,
+        client_ip=client_ip,
+    )
+
+
+@router.post(
+    "/verify-combined",
+    response_model=CombinedVerificationResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Combined Speaker Verification & Anti-Spoofing (Experimental)",
+    description=(
+        "Evaluate a single uploaded WAV or FLAC recording through both ECAPA-TDNN speaker "
+        "verification and preliminary LFCC + LCNN anti-spoofing, applying a fail-closed server-side decision."
+    ),
+    dependencies=[Depends(RateLimiter("verification", key_type="user"))],
+)
+async def verify_combined(
+    request: Request,
+    file: UploadFile = File(..., description="Probe audio recording (WAV or FLAC, 1-60 sec)"),
+    current_user: User = Depends(require_authenticated_user),
+    session: AsyncSession = Depends(get_db_session),
+) -> CombinedVerificationResponse:
+    """Execute unified fail-closed combined authentication on a single audio upload."""
+    service = CombinedVerificationService(session)
+    client_ip = _extract_client_ip(request)
+    return await service.verify_combined(
         user=current_user,
         audio_file=file,
         client_ip=client_ip,

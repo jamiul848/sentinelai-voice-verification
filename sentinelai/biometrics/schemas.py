@@ -5,7 +5,7 @@ and verification audit log representations.
 """
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Dict, List, Literal, Optional
 import uuid
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -86,14 +86,18 @@ class VerificationHistoryItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID = Field(..., description="Event UUID")
-    decision: str = Field(..., description="MATCH or NO_MATCH")
+    decision: str = Field(..., description="MATCH, NO_MATCH, or ERROR")
     is_match: bool = Field(..., description="Verification result")
-    similarity_score: float = Field(..., description="Observed cosine similarity")
-    applied_threshold: float = Field(..., description="Applied threshold")
+    similarity_score: Optional[float] = Field(None, description="Observed cosine similarity (nullable on combined failure)")
+    applied_threshold: Optional[float] = Field(None, description="Applied threshold (nullable on combined failure)")
     processing_time_ms: float = Field(..., description="Processing latency in ms")
     created_at: datetime = Field(..., description="Event timestamp")
     threshold_id: Optional[uuid.UUID] = Field(None, description="Threshold configuration UUID")
     client_ip: Optional[str] = Field(None, description="Client IP address")
+    verification_mode: str = Field("speaker_only", description="speaker_only or combined")
+    final_decision: Optional[str] = Field(None, description="ACCEPT or REJECT for combined mode")
+    antispoof_decision: Optional[str] = Field(None, description="BONAFIDE, SPOOF, or error status")
+    rejection_reason: Optional[str] = Field(None, description="Combined authentication rejection reason")
 
 
 class VerificationHistoryResponse(BaseModel):
@@ -129,4 +133,91 @@ class ProfileRevocationResponse(BaseModel):
         "Voice profile revoked and biometric vector shredded from storage.",
         description="Status message",
     )
+
+
+class CombinedVerificationResponse(BaseModel):
+    """Unified fail-closed authentication response combining ECAPA-TDNN and LFCC + LCNN."""
+
+    verification_id: uuid.UUID = Field(..., description="Persisted verification audit event UUID")
+    final_decision: Literal["ACCEPT", "REJECT"] = Field(
+        ..., description="Authoritative server-side combined decision: ACCEPT or REJECT"
+    )
+    authenticated: bool = Field(
+        ..., description="True only when ECAPA matches and LCNN predicts bona fide"
+    )
+    reason: Literal[
+        "ALL_CHECKS_PASSED",
+        "SPEAKER_MISMATCH",
+        "SPOOF_DETECTED",
+        "BOTH_CHECKS_FAILED",
+        "SERVICE_UNAVAILABLE",
+    ] = Field(..., description="Explicit reason describing acceptance or failure cause")
+
+    # Module 1: Speaker Verification (ECAPA-TDNN)
+    speaker_decision: Literal["MATCH", "NO_MATCH", "UNAVAILABLE", "TIMEOUT", "ERROR"] = Field(
+        ..., description="ECAPA-TDNN speaker verification outcome"
+    )
+    speaker_is_match: Optional[bool] = Field(
+        None, description="Boolean ECAPA match status (None when unavailable)"
+    )
+    speaker_similarity_score: Optional[float] = Field(
+        None, description="Cosine similarity score in [-1, 1] (not a probability)"
+    )
+    speaker_applied_threshold: Optional[float] = Field(
+        None, description="Active calibrated ECAPA cosine threshold"
+    )
+    speaker_threshold_version: Optional[str] = Field(
+        None, description="Calibration version tag of applied ECAPA threshold"
+    )
+    speaker_status: Literal["COMPLETED", "UNAVAILABLE", "TIMEOUT", "ERROR"] = Field(
+        ..., description="Execution status of ECAPA speaker verification"
+    )
+
+    # Module 2: Anti-Spoofing (LFCC + LCNN)
+    antispoof_decision: Literal["BONAFIDE", "SPOOF", "UNAVAILABLE", "TIMEOUT", "ERROR"] = Field(
+        ..., description="LFCC + LCNN anti-spoofing classification outcome"
+    )
+    bonafide_score: Optional[float] = Field(
+        None, description="Uncalibrated LCNN raw softmax score for class 0 (bonafide)"
+    )
+    spoof_score: Optional[float] = Field(
+        None, description="Uncalibrated LCNN raw softmax score for class 1 (spoof)"
+    )
+    antispoof_status: Literal["COMPLETED", "UNAVAILABLE", "TIMEOUT", "ERROR"] = Field(
+        ..., description="Execution status of LCNN anti-spoofing check"
+    )
+
+    processing_time_ms: float = Field(..., description="Total combined evaluation latency in ms")
+    audio_duration_sec: Optional[float] = Field(
+        None, description="Analyzed recording duration in seconds"
+    )
+    model_identifiers: Dict[str, str] = Field(
+        default_factory=dict,
+        description="Identifiers for speaker and anti-spoofing models used",
+    )
+    experimental: bool = Field(
+        default=True,
+        description="Explicit flag indicating preliminary anti-spoofing experimental status",
+    )
+    trained_scope: str = Field(
+        default="preliminary_asvspoof2019_la_balanced_subset",
+        description="Training provenance of the anti-spoofing model",
+    )
+    replay_detection_supported: bool = Field(
+        default=False,
+        description="False: preliminary LCNN was trained on LA only and does not detect replay attacks",
+    )
+    scope_notice: str = Field(
+        default=(
+            "Combined authentication uses a preliminary anti-spoofing model trained on a balanced "
+            "subset of ASVspoof 2019 Logical Access data. Full benchmark validation has not been "
+            "completed. Physical replay attack detection is not supported."
+        ),
+        description="Explicit experimental capability limitation notice",
+    )
+    audit_recorded: bool = Field(
+        default=True,
+        description="Confirms whether the combined transaction audit was persisted to PostgreSQL",
+    )
+    timestamp: datetime = Field(..., description="UTC timestamp of persisted event")
 

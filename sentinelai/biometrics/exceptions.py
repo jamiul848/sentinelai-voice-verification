@@ -162,3 +162,31 @@ class DirectoryTraversalError(BiometricError):
             status_code=403,
         )
 
+
+class PayloadTooLargeBiometricError(BiometricError):
+    """Raised when an uploaded biometric audio payload exceeds configured byte limits."""
+
+    def __init__(
+        self,
+        message: str = "Uploaded audio recording exceeds maximum allowed upload size.",
+    ) -> None:
+        super().__init__(
+            message=message,
+            error_code="PAYLOAD_TOO_LARGE",
+            status_code=413,
+        )
+
+
+class AuditPersistenceError(BiometricError):
+    """Raised when verification audit persistence fails under fail-closed policy."""
+
+    def __init__(
+        self,
+        message: str = "Authentication audit persistence failed. Access denied (fail-closed).",
+    ) -> None:
+        super().__init__(
+            message=message,
+            error_code="AUDIT_PERSISTENCE_FAILED",
+            status_code=503,
+        )
+

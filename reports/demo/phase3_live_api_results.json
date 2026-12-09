@@ -1,0 +1,470 @@
+{
+  "generated_at": "2026-12-09",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.6",
+    "node": "v24.19.0",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cuda_available": false,
+    "database": "PostgreSQL 18 (sentinel_voice at alembic 0004_combined_verification_audit)"
+  },
+  "scenario_1_unauth": {
+    "profile_status": 401,
+    "verify_status": 401,
+    "combined_status": 401,
+    "antispoof_status": 401,
+    "invalid_token_status": 401
+  },
+  "scenario_1_auth": {
+    "register_status": 201,
+    "login_status": 200,
+    "auth_me_status": 404,
+    "users_me_status": 200
+  },
+  "scenario_2_consent_and_guards": {
+    "missing_consent_enroll_status": 403,
+    "missing_consent_combined_status": 403,
+    "grant_status": 201,
+    "consent_active": true,
+    "missing_profile_verify_status": 404,
+    "missing_profile_combined_status": 404,
+    "revoke_status": 200,
+    "revoked_consent_enroll_status": 403,
+    "regrant_status": 201
+  },
+  "scenario_2_post_enroll_revocation": {
+    "verify_status": 403,
+    "combined_status": 403
+  },
+  "scenario_3_enrollment": {
+    "status_code": 201,
+    "elapsed_ms": 8228.02,
+    "profile_id": "ac0b601a-178f-4631-81c4-3a0747ea46fa",
+    "sample_count": 3,
+    "mean_pairwise_similarity": 0.5724,
+    "profile_get_status": 200,
+    "stored_container_files": [
+      "ac0b601a-178f-4631-81c4-3a0747ea46fa.enc"
+    ]
+  },
+  "scenario_4_5_ecapa": {
+    "genuine": {
+      "verification_id": "a9aab2f3-e5a2-4af2-9021-e22c988a8f46",
+      "decision": "MATCH",
+      "is_match": true,
+      "similarity_score": 0.656033,
+      "applied_threshold": 0.425,
+      "processing_time_ms": 2011.26,
+      "model_identifier": "speechbrain/spkrec-ecapa-voxceleb",
+      "threshold_version": "voxceleb-phase8d-e3bb6f",
+      "threshold_id": "496703ff-1d08-4298-9f79-63fb8c1dd57f",
+      "timestamp": "2026-12-09T11:37:52.434332Z"
+    },
+    "different_speaker": {
+      "verification_id": "745644ac-f10d-4b8c-96e6-957968b9e78b",
+      "decision": "NO_MATCH",
+      "is_match": false,
+      "similarity_score": 0.042719,
+      "applied_threshold": 0.425,
+      "processing_time_ms": 2413.67,
+      "model_identifier": "speechbrain/spkrec-ecapa-voxceleb",
+      "threshold_version": "voxceleb-phase8d-e3bb6f",
+      "threshold_id": "496703ff-1d08-4298-9f79-63fb8c1dd57f",
+      "timestamp": "2026-12-09T11:37:56.906032Z"
+    }
+  },
+  "scenario_6_antispoof": {
+    "librispeech_1284_0006.flac": {
+      "status": 200,
+      "body": {
+        "prediction": "spoof",
+        "predicted_class": 1,
+        "is_spoof": true,
+        "bonafide_score": 0.072099,
+        "spoof_score": 0.927901,
+        "processing_time_ms": 102.48,
+        "audio_duration_sec": 11.405,
+        "input_shape": [
+          1,
+          1,
+          60,
+          800
+        ],
+        "model_identifier": "lcnn-lfcc-asvspoof2019-la-preliminary",
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Preliminary ASVspoof 2019 LA-trained LCNN model (balanced subset). Not calibrated on full dev/eval benchmarks and does not detect physical replay attacks."
+      }
+    },
+    "librispeech_1284_0006_converted.wav": {
+      "status": 200,
+      "body": {
+        "prediction": "spoof",
+        "predicted_class": 1,
+        "is_spoof": true,
+        "bonafide_score": 0.072099,
+        "spoof_score": 0.927901,
+        "processing_time_ms": 36.31,
+        "audio_duration_sec": 11.405,
+        "input_shape": [
+          1,
+          1,
+          60,
+          800
+        ],
+        "model_identifier": "lcnn-lfcc-asvspoof2019-la-preliminary",
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Preliminary ASVspoof 2019 LA-trained LCNN model (balanced subset). Not calibrated on full dev/eval benchmarks and does not detect physical replay attacks."
+      }
+    },
+    "librispeech_1320_0000.flac": {
+      "status": 200,
+      "body": {
+        "prediction": "spoof",
+        "predicted_class": 1,
+        "is_spoof": true,
+        "bonafide_score": 0.028166,
+        "spoof_score": 0.971834,
+        "processing_time_ms": 36.99,
+        "audio_duration_sec": 13.48,
+        "input_shape": [
+          1,
+          1,
+          60,
+          800
+        ],
+        "model_identifier": "lcnn-lfcc-asvspoof2019-la-preliminary",
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Preliminary ASVspoof 2019 LA-trained LCNN model (balanced subset). Not calibrated on full dev/eval benchmarks and does not detect physical replay attacks."
+      }
+    },
+    "librispeech_1580_0000.flac": {
+      "status": 200,
+      "body": {
+        "prediction": "spoof",
+        "predicted_class": 1,
+        "is_spoof": true,
+        "bonafide_score": 0.003896,
+        "spoof_score": 0.996104,
+        "processing_time_ms": 50.11,
+        "audio_duration_sec": 8.94,
+        "input_shape": [
+          1,
+          1,
+          60,
+          800
+        ],
+        "model_identifier": "lcnn-lfcc-asvspoof2019-la-preliminary",
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Preliminary ASVspoof 2019 LA-trained LCNN model (balanced subset). Not calibrated on full dev/eval benchmarks and does not detect physical replay attacks."
+      }
+    },
+    "librispeech_1995_0000.flac": {
+      "status": 200,
+      "body": {
+        "prediction": "spoof",
+        "predicted_class": 1,
+        "is_spoof": true,
+        "bonafide_score": 0.004576,
+        "spoof_score": 0.995424,
+        "processing_time_ms": 33.26,
+        "audio_duration_sec": 9.485,
+        "input_shape": [
+          1,
+          1,
+          60,
+          800
+        ],
+        "model_identifier": "lcnn-lfcc-asvspoof2019-la-preliminary",
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Preliminary ASVspoof 2019 LA-trained LCNN model (balanced subset). Not calibrated on full dev/eval benchmarks and does not detect physical replay attacks."
+      }
+    },
+    "synthetic_sine_demo.wav": {
+      "status": 200,
+      "body": {
+        "prediction": "spoof",
+        "predicted_class": 1,
+        "is_spoof": true,
+        "bonafide_score": 0.093682,
+        "spoof_score": 0.906318,
+        "processing_time_ms": 47.62,
+        "audio_duration_sec": 2.5,
+        "input_shape": [
+          1,
+          1,
+          60,
+          800
+        ],
+        "model_identifier": "lcnn-lfcc-asvspoof2019-la-preliminary",
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Preliminary ASVspoof 2019 LA-trained LCNN model (balanced subset). Not calibrated on full dev/eval benchmarks and does not detect physical replay attacks."
+      }
+    }
+  },
+  "scenario_7_combined_live": {
+    "genuine_flac": {
+      "status": 200,
+      "body": {
+        "verification_id": "c7de9f04-1ae9-43a7-abff-1de23bb9c95f",
+        "final_decision": "ACCEPT",
+        "authenticated": true,
+        "reason": "ALL_CHECKS_PASSED",
+        "speaker_decision": "MATCH",
+        "speaker_is_match": true,
+        "speaker_similarity_score": 0.690254,
+        "speaker_applied_threshold": 0.425,
+        "speaker_threshold_version": "voxceleb-phase8d-e3bb6f",
+        "speaker_status": "COMPLETED",
+        "antispoof_decision": "BONAFIDE",
+        "bonafide_score": 0.749381,
+        "spoof_score": 0.25062,
+        "antispoof_status": "COMPLETED",
+        "processing_time_ms": 1223.09,
+        "audio_duration_sec": 4.04,
+        "model_identifiers": {
+          "speaker": "speechbrain/spkrec-ecapa-voxceleb",
+          "antispoof": "lcnn-lfcc-asvspoof2019-la-preliminary"
+        },
+        "experimental": true,
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Combined authentication uses a preliminary anti-spoofing model trained on a balanced subset of ASVspoof 2019 Logical Access data. Full benchmark validation has not been completed. Physical replay attack detection is not supported.",
+        "audit_recorded": true,
+        "timestamp": "2026-12-09T11:38:12.773600Z"
+      }
+    },
+    "genuine_wav": {
+      "status": 200,
+      "body": {
+        "verification_id": "d2bb975f-b0f1-4737-8a10-94cc38f756ff",
+        "final_decision": "REJECT",
+        "authenticated": false,
+        "reason": "SPOOF_DETECTED",
+        "speaker_decision": "MATCH",
+        "speaker_is_match": true,
+        "speaker_similarity_score": 0.656033,
+        "speaker_applied_threshold": 0.425,
+        "speaker_threshold_version": "voxceleb-phase8d-e3bb6f",
+        "speaker_status": "COMPLETED",
+        "antispoof_decision": "SPOOF",
+        "bonafide_score": 0.072099,
+        "spoof_score": 0.927901,
+        "antispoof_status": "COMPLETED",
+        "processing_time_ms": 2387.99,
+        "audio_duration_sec": 11.405,
+        "model_identifiers": {
+          "speaker": "speechbrain/spkrec-ecapa-voxceleb",
+          "antispoof": "lcnn-lfcc-asvspoof2019-la-preliminary"
+        },
+        "experimental": true,
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Combined authentication uses a preliminary anti-spoofing model trained on a balanced subset of ASVspoof 2019 Logical Access data. Full benchmark validation has not been completed. Physical replay attack detection is not supported.",
+        "audit_recorded": true,
+        "timestamp": "2026-12-09T11:38:17.253895Z"
+      }
+    },
+    "different_speaker_flac": {
+      "status": 200,
+      "body": {
+        "verification_id": "6b6011df-4ee5-4c61-bb03-7fddbbc72775",
+        "final_decision": "REJECT",
+        "authenticated": false,
+        "reason": "BOTH_CHECKS_FAILED",
+        "speaker_decision": "NO_MATCH",
+        "speaker_is_match": false,
+        "speaker_similarity_score": 0.042719,
+        "speaker_applied_threshold": 0.425,
+        "speaker_threshold_version": "voxceleb-phase8d-e3bb6f",
+        "speaker_status": "COMPLETED",
+        "antispoof_decision": "SPOOF",
+        "bonafide_score": 0.028166,
+        "spoof_score": 0.971834,
+        "antispoof_status": "COMPLETED",
+        "processing_time_ms": 2669.52,
+        "audio_duration_sec": 13.48,
+        "model_identifiers": {
+          "speaker": "speechbrain/spkrec-ecapa-voxceleb",
+          "antispoof": "lcnn-lfcc-asvspoof2019-la-preliminary"
+        },
+        "experimental": true,
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Combined authentication uses a preliminary anti-spoofing model trained on a balanced subset of ASVspoof 2019 Logical Access data. Full benchmark validation has not been completed. Physical replay attack detection is not supported.",
+        "audit_recorded": true,
+        "timestamp": "2026-12-09T11:38:21.986424Z"
+      }
+    },
+    "synthetic_sine_wav": {
+      "status": 200,
+      "body": {
+        "verification_id": "10c27431-25a3-4608-af16-bf8f14fc87d6",
+        "final_decision": "REJECT",
+        "authenticated": false,
+        "reason": "BOTH_CHECKS_FAILED",
+        "speaker_decision": "NO_MATCH",
+        "speaker_is_match": false,
+        "speaker_similarity_score": -0.018147,
+        "speaker_applied_threshold": 0.425,
+        "speaker_threshold_version": "voxceleb-phase8d-e3bb6f",
+        "speaker_status": "COMPLETED",
+        "antispoof_decision": "SPOOF",
+        "bonafide_score": 0.093682,
+        "spoof_score": 0.906318,
+        "antispoof_status": "COMPLETED",
+        "processing_time_ms": 1122.91,
+        "audio_duration_sec": 2.5,
+        "model_identifiers": {
+          "speaker": "speechbrain/spkrec-ecapa-voxceleb",
+          "antispoof": "lcnn-lfcc-asvspoof2019-la-preliminary"
+        },
+        "experimental": true,
+        "trained_scope": "preliminary_asvspoof2019_la_balanced_subset",
+        "replay_detection_supported": false,
+        "scope_notice": "Combined authentication uses a preliminary anti-spoofing model trained on a balanced subset of ASVspoof 2019 Logical Access data. Full benchmark validation has not been completed. Physical replay attack detection is not supported.",
+        "audit_recorded": true,
+        "timestamp": "2026-12-09T11:38:25.165268Z"
+      }
+    }
+  },
+  "scenario_9_live_errors": {
+    "empty_wav": {
+      "status": 400,
+      "body": {
+        "success": false,
+        "message": "Uploaded audio 'empty.wav' is empty (0 bytes).",
+        "error_code": "INVALID_AUDIO_SAMPLE",
+        "detail": "Uploaded audio 'empty.wav' is empty (0 bytes)."
+      }
+    },
+    "corrupt_wav": {
+      "status": 400,
+      "body": {
+        "success": false,
+        "message": "Probe audio (corrupt.wav) failed acoustic validation: Invalid audio container header: Expected RIFF/WAVE or fLaC signature, got chunk_id=b'NOT_'.",
+        "error_code": "INVALID_AUDIO_SAMPLE",
+        "detail": "Probe audio (corrupt.wav) failed acoustic validation: Invalid audio container header: Expected RIFF/WAVE or fLaC signature, got chunk_id=b'NOT_'."
+      }
+    },
+    "unsupported_mp3": {
+      "status": 400,
+      "body": {
+        "success": false,
+        "message": "Probe audio (sample.mp3) failed acoustic validation: Invalid audio container header: Expected RIFF/WAVE or fLaC signature, got chunk_id=b'ID3f'.",
+        "error_code": "INVALID_AUDIO_SAMPLE",
+        "detail": "Probe audio (sample.mp3) failed acoustic validation: Invalid audio container header: Expected RIFF/WAVE or fLaC signature, got chunk_id=b'ID3f'."
+      }
+    },
+    "oversized_10mb": {
+      "status": 413,
+      "body": {
+        "success": false,
+        "message": "Audio upload 'huge.wav' (10486272 bytes) exceeds maximum size of 10 MB.",
+        "error_code": "PAYLOAD_TOO_LARGE",
+        "detail": "Audio upload 'huge.wav' (10486272 bytes) exceeds maximum size of 10 MB."
+      }
+    }
+  },
+  "performance": {
+    "lcnn_antispoof": {
+      "runs": 4,
+      "failures": 0,
+      "wall_ms": [
+        2141.67,
+        2109.47,
+        2095.16,
+        2119.49
+      ],
+      "server_ms": [
+        63.01,
+        72.59,
+        60.2,
+        59.95
+      ],
+      "wall_avg_ms": 2116.45,
+      "wall_max_ms": 2141.67,
+      "server_avg_ms": 63.94,
+      "server_max_ms": 72.59
+    },
+    "ecapa_verify": {
+      "runs": 4,
+      "failures": 0,
+      "wall_ms": [
+        3323.37,
+        3146.99,
+        3065.52,
+        5242.84
+      ],
+      "server_ms": [
+        1245.8,
+        1104.02,
+        1003.06,
+        3152.74
+      ],
+      "wall_avg_ms": 3694.68,
+      "wall_max_ms": 5242.84,
+      "server_avg_ms": 1626.4,
+      "server_max_ms": 3152.74
+    },
+    "combined_auth": {
+      "runs": 4,
+      "failures": 0,
+      "wall_ms": [
+        5433.85,
+        5256.63,
+        5652.35,
+        5026.72
+      ],
+      "server_ms": [
+        3343.13,
+        3171.82,
+        3549.67,
+        2931.65
+      ],
+      "wall_avg_ms": 5342.39,
+      "wall_max_ms": 5652.35,
+      "server_avg_ms": 3249.07,
+      "server_max_ms": 3549.67
+    },
+    "note": "Wall latency includes ~2,050 ms Redis connection timeout overhead because REDIS_URL is set in .env without a running Redis instance."
+  },
+  "postgres_verification_events_summary": [
+    {
+      "verification_mode": "combined",
+      "final_decision": "ACCEPT",
+      "rejection_reason": "ALL_CHECKS_PASSED",
+      "count": 5
+    },
+    {
+      "verification_mode": "combined",
+      "final_decision": "REJECT",
+      "rejection_reason": "BOTH_CHECKS_FAILED",
+      "count": 2
+    },
+    {
+      "verification_mode": "combined",
+      "final_decision": "REJECT",
+      "rejection_reason": "SPEAKER_MISMATCH",
+      "count": 1
+    },
+    {
+      "verification_mode": "combined",
+      "final_decision": "REJECT",
+      "rejection_reason": "SPOOF_DETECTED",
+      "count": 1
+    },
+    {
+      "verification_mode": "speaker_only",
+      "final_decision": null,
+      "rejection_reason": null,
+      "count": 36
+    }
+  ],
+  "browser_ui_capture_status": "BLOCKED: Chrome DevTools remote debugging unavailable (DevToolsActivePort ENOENT)"
+}

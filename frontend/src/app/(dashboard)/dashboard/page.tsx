@@ -367,10 +367,10 @@ export default function UserDashboardPage() {
                       )}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-slate-200">
-                      {formatScore(item.similarity_score)}
+                      {item.similarity_score !== null ? formatScore(item.similarity_score) : "N/A"}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-slate-400">
-                      {formatScore(item.applied_threshold)}
+                      {item.applied_threshold !== null ? formatScore(item.applied_threshold) : "N/A"}
                     </TableCell>
                     <TableCell className="text-xs text-slate-400">
                       <span className="flex items-center gap-1 font-mono">
