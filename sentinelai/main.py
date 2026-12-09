@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from sentinelai.admin.api import router as admin_operations_router
+from sentinelai.antispoof.api import router as antispoof_router
 from sentinelai.audio.api import router as audio_router
 from sentinelai.auth.api import router as auth_router
 from sentinelai.auth.exceptions import (
@@ -172,6 +173,9 @@ def create_app() -> FastAPI:
 
     # Live Biometric Pipeline Bridge (Phase 7D)
     application.include_router(biometrics_router)
+
+    # Standalone Speech Anti-Spoofing (Preliminary LCNN)
+    application.include_router(antispoof_router)
 
     # Audio Preprocessing, Enrollment & Verification Engine (Phases 1-4)
     application.include_router(audio_router)

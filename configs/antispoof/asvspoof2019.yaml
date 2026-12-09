@@ -1,0 +1,89 @@
+# Sentinel Voice Anti-Spoofing Configuration (Stage AS-1 & Colab GPU Prep)
+# Portable relative paths only — do NOT insert personal local absolute paths.
+# For Google Colab GPU training in AS-2/AS-3, override `dataset_root` and `output_dir`
+# via CLI args or a Colab runtime override, e.g.:
+#   dataset_root: /content/datasets/ASVspoof2019
+#   output_dir: /content/drive/MyDrive/sentinelai_antispoof_outputs
+
+dataset_name: ASVspoof2019
+dataset_root: datasets/antispoof/ASVspoof2019
+output_dir: outputs/antispoof
+
+expected_sample_rate: 16000
+expected_channels: 1
+allowed_extensions:
+  - .flac
+  - .wav
+
+binary_label_map:
+  bonafide: 0
+  spoof: 1
+
+# Internal attack subtype mapping from official ASVspoof 2019 system/attack IDs.
+# Hybrid TTS-VC systems (A13-A15) map to voice_conversion while preserving original_attack_id.
+attack_subtype_map:
+  "-": bonafide
+  A01: tts
+  A02: tts
+  A03: tts
+  A04: tts
+  A05: voice_conversion
+  A06: voice_conversion
+  A07: tts
+  A08: tts
+  A09: tts
+  A10: tts
+  A11: tts
+  A12: tts
+  A13: voice_conversion
+  A14: voice_conversion
+  A15: voice_conversion
+  A16: tts
+  A17: voice_conversion
+  A18: voice_conversion
+  A19: voice_conversion
+  AA: replay
+  AB: replay
+  AC: replay
+  BA: replay
+  BB: replay
+  BC: replay
+  CA: replay
+  CB: replay
+  CC: replay
+
+tracks:
+  LA:
+    dataset_id: asvspoof2019_la
+    track: LA
+    root_subdir: LA
+    partitions:
+      train:
+        audio_dir: ASVspoof2019_LA_train/flac
+        protocol_file: ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.train.trn.txt
+      dev:
+        audio_dir: ASVspoof2019_LA_dev/flac
+        protocol_file: ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.dev.trl.txt
+      eval:
+        audio_dir: ASVspoof2019_LA_eval/flac
+        protocol_file: ASVspoof2019_LA_cm_protocols/ASVspoof2019.LA.cm.eval.trl.txt
+
+  PA:
+    dataset_id: asvspoof2019_pa
+    track: PA
+    root_subdir: PA
+    partitions:
+      train:
+        audio_dir: ASVspoof2019_PA_train/flac
+        protocol_file: ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.train.trn.txt
+      dev:
+        audio_dir: ASVspoof2019_PA_dev/flac
+        protocol_file: ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.dev.trl.txt
+      eval:
+        audio_dir: ASVspoof2019_PA_eval/flac
+        protocol_file: ASVspoof2019_PA_cm_protocols/ASVspoof2019.PA.cm.eval.trl.txt
+
+reproducibility:
+  seed: 42
+  deterministic_cudnn: true
+  device_preference: auto  # Resolves to 'cuda' on Colab/GPU when available, else 'cpu'
